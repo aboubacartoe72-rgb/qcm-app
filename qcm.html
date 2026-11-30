@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créateur de QCM</title>
+<style>
+  :root{
+    --navy:#162D54; --teal:#00697D; --light:#EEF3FA; --line:#D5DEEA;
+    --ok:#0F7B4F; --okbg:#E9F6EF; --ko:#B42318; --kobg:#FDECEA; --grey:#5A6472;
+    --bg:#F6F8FC;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:#1B2430;font-size:16px;line-height:1.55;
+       font-family:"Segoe UI",Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:0 18px 40px}
+  .sticky{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);
+          box-shadow:0 2px 8px rgba(22,45,84,.06)}
+  .sticky-in{max-width:960px;margin:0 auto;padding:10px 18px;display:flex;gap:14px;align-items:center;
+             flex-wrap:wrap;justify-content:space-between}
+  .brand{font-weight:700;color:var(--navy);font-size:15px;cursor:pointer}
+  .brand:hover{color:var(--teal)}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer;
+         border:1px solid var(--line);background:#fff;color:var(--navy);font-size:14px}
+  button:hover{border-color:var(--teal)}
+  button.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  button.primary:hover{background:#005b6c}
+  button.danger{color:var(--ko);border-color:var(--ko)}
+  button.danger:hover{background:var(--kobg)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.small{padding:4px 9px;font-size:13px}
+  header.top{padding:20px 0 6px;border-bottom:2px solid var(--teal);margin-bottom:18px}
+  h1{margin:0;font-size:26px;color:var(--navy);line-height:1.25}
+  h2{font-size:19px;color:var(--navy);margin:26px 0 12px;display:flex;justify-content:space-between;
+     align-items:baseline;gap:10px;flex-wrap:wrap}
+  .card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:16px 18px;margin:11px 0}
+  .card h3{margin:0 0 4px;font-size:17px;color:var(--navy)}
+  .card .meta{font-size:13.5px;color:var(--grey);margin-bottom:10px}
+  .card-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .score-mini{font-size:13px;color:var(--teal);margin-top:8px;padding:6px 10px;
+              background:var(--light);border-radius:6px;display:inline-block;font-weight:600}
+  .empty{text-align:center;padding:40px 20px;color:var(--grey);background:#fff;
+         border:2px dashed var(--line);border-radius:12px;margin:20px 0}
+  .empty p{margin:0 0 14px}
+  .form-row{margin-bottom:14px}
+  .form-row label{display:block;font-weight:600;color:var(--navy);margin-bottom:4px;font-size:14px}
+  .form-row input[type=text], .form-row input[type=password], .form-row input[type=number],
+  .form-row textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);
+       border-radius:7px;background:#fff;color:#1B2430}
+  .form-row input:focus, .form-row textarea:focus{outline:none;border-color:var(--teal);
+       box-shadow:0 0 0 3px rgba(0,105,125,.12)}
+  .form-row textarea{resize:vertical;min-height:60px;font-family:inherit}
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:660px){.options-grid{grid-template-columns:1fr}}
+  .correct-radio{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--grey)}
+  .q-preview .q-text{font-weight:600;margin-bottom:6px}
+  .q-preview .q-opts{font-size:13.5px;color:var(--grey);margin:2px 0}
+  .q-preview .q-opts.ok{color:var(--ok);font-weight:600}
+  .q-preview .q-exp{font-size:13px;color:var(--teal);margin-top:6px;font-style:italic}
+  .q-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .modal-bg{position:fixed;inset:0;background:rgba(22,45,84,.55);z-index:100;
+            display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+  .modal{background:#fff;border-radius:12px;max-width:700px;width:100%;padding:22px 24px;
+         box-shadow:0 10px 40px rgba(0,0,0,.25);margin:auto}
+  .modal h2{margin-top:0}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;
+                 flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+  .prog-info{background:#fff;border:1px solid var(--line);border-radius:9px;
+             padding:12px 16px;margin:0 0 16px;font-size:14.5px;display:flex;
+             justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .prog-info b{color:var(--teal)}
+  .question{background:#fff;border:1px solid var(--line);border-radius:9px;
+            padding:14px 16px;margin:11px 0}
+  .question.correct{border-color:var(--ok);background:#FCFEFD}
+  .question.incorrect{border-color:var(--ko);background:#FFFCFB}
+  .question .qh{display:flex;justify-content:space-between;gap:10px;
+                align-items:baseline;margin-bottom:8px}
+  .question .qn{font-weight:700;color:var(--navy)}
+  .question .stem{margin:0 0 10px}
+  .question .opts{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}
+  @media (max-width:660px){.question .opts{grid-template-columns:1fr}}
+  .question label.opt{display:flex;gap:8px;align-items:flex-start;padding:5px 7px;
+                      border-radius:6px;cursor:pointer}
+  .question label.opt:hover{background:var(--light)}
+  .question label.opt input{margin-top:4px;accent-color:var(--teal)}
+  .question label.opt.right{background:var(--okbg);outline:1px solid var(--ok)}
+  .question label.opt.wrong{background:var(--kobg);outline:1px solid var(--ko)}
+  .question .why{display:none;margin-top:9px;font-size:14px;background:var(--light);
+                 border-left:3px solid var(--teal);border-radius:0 6px 6px 0;
+                 padding:8px 11px}
+  .question .why.show{display:block}
+  .result-box{background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal);
+              border-radius:9px;padding:18px;margin:18px 0}
+  .score-big{font-size:46px;font-weight:700;color:var(--navy);line-height:1}
+  .score-big small{font-size:18px;color:var(--grey)}
+  .warn-box{background:#FFF7E6;border:1px solid #F0C36D;border-radius:9px;
+            padding:12px 16px;margin:14px 0;font-size:14.5px}
+  .warn-box.red{background:var(--kobg);border-color:var(--ko);color:var(--ko)}
+  .warn-box.green{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+  .text-muted{color:var(--grey);font-size:13.5px}
+  .auth-screen{max-width:460px;margin:60px auto;background:#fff;border:1px solid var(--line);
+               border-radius:12px;padding:28px;box-shadow:0 6px 24px rgba(22,45,84,.08)}
+  .auth-screen h2{margin:0 0 6px;font-size:22px;color:var(--navy);display:block}
+  .auth-screen .sub{color:var(--grey);font-size:14px;margin-bottom:20px}
+  .lockout-info{background:var(--kobg);border:1px solid var(--ko);color:var(--ko);
+                border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+  footer.app-foot{text-align:center;color:#8A94A3;font-size:12px;margin-top:40px;
+                  padding:20px 10px 10px;border-top:1px solid var(--line)}
+  @media print{
+    body{background:#fff;font-size:10.5pt}
+    .sticky,.no-print,.modal-bg,footer.app-foot{display:none !important}
+    .question{page-break-inside:avoid;border-color:#bbb}
+    .question .why{display:block !important}
+    button{display:none !important}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+
+const IS_PUBLIC = !!window.QCM_PUBLIC_MODE;
+
+const SEC = {
+  SALT_KEY:      'qcm_v2_salt',
+  DATA_KEY:      'qcm_v2_encrypted',
+  ATTEMPTS_KEY:  'qcm_v2_attempts',
+  LOCKOUT_KEY:   'qcm_v2_lockout',
+  MAX_ATTEMPTS:  5,
+  LOCKOUT_MS:    5 * 60 * 1000,
+  AUTO_LOCK_MS:  5 * 60 * 1000,
+  PBKDF2_ITER:   200000,
+  MIN_PWD_LEN:   8
+};
+
+let cryptoKey = null;
+let autoLockTimer = null;
+let lastActivity = Date.now();
+let activityBound = false;
+let saveToastTimer = null;
+
+const state = {
+  quizzes: [],
+  view: 'home',
+  currentQuizId: null,
+  answers: {},
+  adminMode: false,
+  authScreen: null
+};
+let modalOpen = null;
+
+function b64(arr){ return btoa(String.fromCharCode.apply(null, arr)); }
+function unb64(str){ return Uint8Array.from(atob(str), c => c.charCodeAt(0)); }
+
+async function deriveKey(password, salt){
+  const enc = new TextEncoder();
+  const km = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:SEC.PBKDF2_ITER, hash:'SHA-256' },
+    km, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']
+  );
+}
+async function encryptWithKey(key, data){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(data)));
+  return { iv: b64(iv), ct: b64(new Uint8Array(ct)) };
+}
+async function decryptWithKey(key, payload){
+  const iv = unb64(payload.iv);
+  const ct = unb64(payload.ct);
+  const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryUnlock(password){
+  const saltB64 = localStorage.getItem(SEC.SALT_KEY);
+  const dataStr = localStorage.getItem(SEC.DATA_KEY);
+  if (!saltB64 || !dataStr) return { ok:false, reason:'no_setup' };
+  try {
+    const salt = unb64(saltB64);
+    const key = await deriveKey(password, salt);
+    const data = await decryptWithKey(key, JSON.parse(dataStr));
+    return { ok:true, key, data };
+  } catch(e){
+    return { ok:false, reason:'wrong_password' };
+  }
+}
+async function saveSecure(){
+  if (!cryptoKey) throw new Error('Session verrouillée — reconnecte-toi avec ton mot de passe.');
+  const payload = await encryptWithKey(cryptoKey, { quizzes: state.quizzes });
+  localStorage.setItem(SEC.DATA_KEY, JSON.stringify(payload));
+  showSaveToast();
+}
+async function setupPassword(password){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  localStorage.setItem(SEC.SALT_KEY, b64(salt));
+  const key = await deriveKey(password, salt);
+  const payload = await encryptWithKey(key, { quizzes: [] });
+  localStorage.setItem(SEC.DATA_KEY, JSON.stringify(payload));
+  cryptoKey = key;
+  state.quizzes = [];
+}
+function isSetup(){ return !!(localStorage.getItem(SEC.SALT_KEY) && localStorage.getItem(SEC.DATA_KEY)); }
+
+function checkLockout(){
+  const end = parseInt(localStorage.getItem(SEC.LOCKOUT_KEY) || '0', 10);
+  if (end && Date.now() < end) return { locked:true, secondsLeft: Math.ceil((end - Date.now())/1000) };
+  if (end) { localStorage.removeItem(SEC.LOCKOUT_KEY); localStorage.setItem(SEC.ATTEMPTS_KEY,'0'); }
+  return { locked:false };
+}
+function recordFailure(){
+  const n = (parseInt(localStorage.getItem(SEC.ATTEMPTS_KEY)||'0',10) + 1);
+  localStorage.setItem(SEC.ATTEMPTS_KEY, String(n));
+  if (n >= SEC.MAX_ATTEMPTS){
+    localStorage.setItem(SEC.LOCKOUT_KEY, String(Date.now() + SEC.LOCKOUT_MS));
+    localStorage.setItem(SEC.ATTEMPTS_KEY, '0');
+    return { locked:true, secondsLeft: SEC.LOCKOUT_MS/1000 };
+  }
+  return { locked:false, attemptsLeft: SEC.MAX_ATTEMPTS - n };
+}
+function resetAttempts(){
+  localStorage.removeItem(SEC.ATTEMPTS_KEY);
+  localStorage.removeItem(SEC.LOCKOUT_KEY);
+}
+
+function touchActivity(){ lastActivity = Date.now(); }
+function startAutoLock(){
+  stopAutoLock();
+  autoLockTimer = setInterval(() => {
+    if (cryptoKey && Date.now() - lastActivity > SEC.AUTO_LOCK_MS) lockAdmin();
+  }, 20000);
+}
+function stopAutoLock(){ if (autoLockTimer){ clearInterval(autoLockTimer); autoLockTimer = null; } }
+function lockAdmin(){
+  cryptoKey = null;
+  state.quizzes = [];
+  state.adminMode = false;
+  state.answers = {};
+  state.currentQuizId = null;
+  state.view = 'home';
+  state.authScreen = isSetup() ? 'login' : null;
+  stopAutoLock();
+  render();
+}
+
+function scoreKey(){ return (window.QCM_STORAGE_KEY || 'qcm_pub_default') + '_scores'; }
+function getAllScores(){
+  try { return JSON.parse(localStorage.getItem(scoreKey()) || '{}'); } catch(e){ return {}; }
+}
+function getScore(quizId){ return getAllScores()[quizId] || null; }
+function saveScore(quizId, correct, total, pts, totalPts){
+  try {
+    const all = getAllScores();
+    all[quizId] = {
+      correct, total, pts, totalPts,
+      note: totalPts > 0 ? Math.round((pts/totalPts)*20*10)/10 : 0,
+      date: new Date().toISOString()
+    };
+    localStorage.setItem(scoreKey(), JSON.stringify(all));
+  } catch(e){ console.warn('saveScore', e); }
+}
+function clearScores(){
+  try { localStorage.removeItem(scoreKey()); } catch(e){}
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function esc(s){
+  return String(s==null?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function getQuiz(id){ return state.quizzes.find(q => q.id === id); }
+function currentQuiz(){ return getQuiz(state.currentQuizId); }
+function letter(i){ return 'abcd'[i] || '?'; }
+function computeResults(quiz){
+  let correct = 0, totalPts = 0, earned = 0;
+  quiz.questions.forEach(q => {
+    const pts = Number(q.points) || 1;
+    totalPts += pts;
+    if (state.answers[q.id] === q.bonneReponse){ correct++; earned += pts; }
+  });
+  return { correct, totalPts, earned,
+    pct: totalPts ? Math.round(100*earned/totalPts) : 0,
+    note: totalPts ? Math.round((earned/totalPts)*20*10)/10 : 0 };
+}
+
+function showSaveToast(){
+  let t = document.getElementById('save-toast');
+  if (!t){
+    t = document.createElement('div');
+    t.id = 'save-toast';
+    t.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#0F7B4F;color:#fff;'+
+      'padding:10px 18px;border-radius:8px;font-weight:600;font-size:14px;z-index:999;'+
+      'box-shadow:0 4px 16px rgba(0,0,0,.2);transition:opacity .3s;opacity:0';
+    document.body.appendChild(t);
+  }
+  t.textContent = '✓ Enregistré';
+  t.style.opacity = '1';
+  clearTimeout(saveToastTimer);
+  saveToastTimer = setTimeout(() => { t.style.opacity = '0'; }, 1500);
+}
+
+const app = document.getElementById('app');
+
+function render(){
+  if (!IS_PUBLIC && (state.authScreen === 'setup' || state.authScreen === 'login')){
+    app.innerHTML = renderAuth() + (modalOpen ? renderModal() : '');
+    bindAuthEvents();
+    return;
+  }
+  let html = IS_PUBLIC ? renderTopbarPublic() : renderTopbar();
+  html += '<div class="wrap">';
+  if (state.view === 'home')         html += renderHome();
+  else if (state.view === 'edit')    html += renderEdit();
+  else if (state.view === 'play')    html += renderPlay();
+  else if (state.view === 'results') html += renderResults();
+  html += '</div>';
+  html += '<footer class="app-foot">' + (IS_PUBLIC
+    ? '📋 QCM interactif · Généré le ' + new Date().toLocaleDateString('fr-FR')
+    : '🔒 Créateur de QCM v2.3 · Données chiffrées AES-256-GCM') + '</footer>';
+  if (modalOpen) html += renderModal();
+  app.innerHTML = html;
+  bindEvents();
+  if (state.view === 'play') updatePlayProgress();
+}
+
+function renderAuth(){
+  const setup = state.authScreen === 'setup';
+  const lock = checkLockout();
+  let html = '<div class="auth-screen">';
+  html += setup
+    ? `<h2>🔐 Première utilisation</h2>
+       <div class="sub">Définissez votre mot de passe administrateur. Il servira à chiffrer vos QCM.
+       <b>Notez-le précieusement</b> : sans lui, les données sont irrécupérables.</div>`
+    : `<h2>🔒 Session verrouillée</h2>
+       <div class="sub">Entrez votre mot de passe administrateur pour accéder à vos QCM.</div>`;
+  if (lock.locked){
+    html += `<div class="lockout-info">⏳ Trop de tentatives. Réessayez dans
+             <b id="lockout-sec">${lock.secondsLeft}</b> secondes.</div>`;
+  }
+  html += `<div class="form-row"><label>Mot de passe</label>
+    <input type="password" id="auth-pwd" autocomplete="${setup?'new-password':'current-password'}"></div>`;
+  if (setup){
+    html += `<div class="form-row"><label>Confirmer le mot de passe</label>
+      <input type="password" id="auth-pwd2" autocomplete="new-password"></div>
+      <div class="text-muted" style="margin-bottom:14px">Minimum ${SEC.MIN_PWD_LEN} caractères.</div>`;
+  }
+  html += `<div id="auth-err" class="warn-box red" style="display:none"></div>
+    <div class="modal-actions" style="justify-content:flex-end">
+      ${setup ? `<button class="primary" id="auth-submit">Créer et se connecter</button>`
+              : `<button class="primary" id="auth-submit" ${lock.locked?'disabled':''}>Déverrouiller</button>`}
+    </div></div>`;
+  return html;
+}
+
+function renderTopbarPublic(){
+  return `<div class="sticky"><div class="sticky-in">
+    <div class="brand" data-action="go-home">📋 QCM</div>
+    <div class="acts">${state.view !== 'home' ? '<button data-action="go-home">← Accueil</button>' : ''}</div>
+  </div></div>`;
+}
+
+function renderTopbar(){
+  return `<div class="sticky"><div class="sticky-in">
+    <div class="brand" data-action="go-home">📋 Créateur de QCM</div>
+    <div class="acts">
+      <span class="text-muted" style="font-size:13px">${state.adminMode ? '🔓 Admin' : '🔒 Élève'}</span>
+      <button data-action="toggle-admin">${state.adminMode ? 'Verrouiller' : 'Admin'}</button>
+      ${state.adminMode ? `
+        ${state.quizzes.filter(q => q.questions.length > 0).length > 0
+          ? `<button data-action="publish-all" class="small primary">🌐 Publier tout</button>` : ''}
+        <button data-action="export-all" class="small">📤 Exporter</button>
+        <button data-action="import-all" class="small">📥 Importer</button>
+        <button data-action="change-password" class="small">🔑 Mot de passe</button>
+      ` : ''}
+    </div>
+  </div></div>`;
+}
+
+function renderHome(){
+  let subtitle;
+  if (IS_PUBLIC){
+    const n = state.quizzes.length;
+    subtitle = n === 0 ? 'Aucun questionnaire disponible.'
+      : `${n} questionnaire${n>1?'s':''} disponible${n>1?'s':''}.`;
+  } else if (state.adminMode){
+    subtitle = 'Créez, renommez et modifiez vos questionnaires.';
+  } else {
+    subtitle = 'Choisissez un questionnaire pour vous entraîner.';
+  }
+  let html = `<header class="top"><h1>${IS_PUBLIC ? '📚 Mes QCM' : 'Mes QCM'}</h1>
+    <p class="text-muted" style="margin:6px 0 0">${subtitle}</p></header>`;
+
+  if (state.quizzes.length === 0){
+    if (IS_PUBLIC){
+      return html + `<div class="empty">
+        <p><b>Aucun questionnaire disponible.</b></p>
+        <p>Contactez votre formateur.</p>
+      </div>`;
+    }
+    return html + `<div class="empty">
+      <p><b>Aucun QCM pour le moment.</b></p>
+      ${state.adminMode
+        ? '<button class="primary" data-action="new-quiz">+ Créer un QCM</button>'
+        : '<p>Activez le mode admin pour en créer un.</p>'}
+    </div>`;
+  }
+
+  state.quizzes.forEach(q => {
+    const n = q.questions.length;
+    const score = IS_PUBLIC ? getScore(q.id) : null;
+    html += `<div class="card">
+      <h3>${esc(q.titre)}</h3>
+      <div class="meta">${n} question${n>1?'s':''}${
+        q.description ? ' · ' + esc(q.description) : ''}</div>
+      ${score
+        ? `<div class="score-mini">Dernier score : ${String(score.note).replace('.',',')} / 20
+           (${score.correct}/${score.total}) · ${new Date(score.date).toLocaleDateString('fr-FR')}</div>`
+        : ''}
+      <div class="card-actions">
+        <button class="primary" data-action="play" data-id="${q.id}" ${n===0?'disabled':''}>▶ Jouer</button>
+        ${state.adminMode ? `
+          <button data-action="edit" data-id="${q.id}">✏️ Modifier</button>
+          <button data-action="duplicate" data-id="${q.id}">📋 Dupliquer</button>
+          <button data-action="publish" data-id="${q.id}" ${n===0?'disabled':''}>📄 Publier</button>
+          <button class="danger" data-action="delete-quiz" data-id="${q.id}">🗑️</button>
+        ` : ''}
+      </div>
+    </div>`;
+  });
+
+  if (state.adminMode){
+    const withQ = state.quizzes.filter(q => q.questions.length > 0).length;
+    html += `<div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="primary" data-action="new-quiz">+ Créer un nouveau QCM</button>
+      ${withQ > 1
+        ? `<button class="primary" data-action="publish-all">🌐 Publier tous les QCM (${withQ})</button>`
+        : ''}
+    </div>`;
+  }
+  if (IS_PUBLIC && Object.keys(getAllScores()).length > 0){
+    html += `<div style="margin-top:24px;text-align:center">
+      <button class="small" data-action="clear-scores">Effacer mon historique</button>
+    </div>`;
+  }
+  return html;
+}
+
+function renderEdit(){
+  const quiz = currentQuiz(); if (!quiz){ state.view='home'; return ''; }
+  let html = `<header class="top">
+    <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
+      <h1>✏️ ${esc(quiz.titre)}</h1>
+      <button data-action="go-home">← Retour</button>
+    </div></header>`;
+  html += `<div class="card">
+    <div class="form-row"><label>Titre du QCM</label>
+      <input type="text" data-field="titre" value="${esc(quiz.titre)}"></div>
+    <div class="form-row"><label>Description (optionnelle)</label>
+      <textarea data-field="description">${esc(quiz.description||'')}</textarea></div>
+    <div class="text-muted">💾 Sauvegarde chiffrée automatique à chaque modification.</div>
+  </div>`;
+  html += `<h2>Questions (${quiz.questions.length})
+    <button class="primary" data-action="new-question">+ Ajouter une question</button></h2>`;
+  if (quiz.questions.length === 0){
+    html += `<div class="empty"><p>Aucune question pour l'instant.</p>
+      <p>Clique sur <b>+ Ajouter une question</b> pour commencer.</p></div>`;
+  } else {
+    quiz.questions.forEach((q, i) => {
+      const pts = Number(q.points) || 1;
+      const opts = q.options.map((o,k) => {
+        const ok = k === q.bonneReponse;
+        return `<div class="q-opts ${ok?'ok':''}">${ok?'✓ ':'&nbsp;&nbsp;'}${letter(k)}) ${esc(o)||'<i>(vide)</i>'}</div>`;
+      }).join('');
+      html += `<div class="card q-preview">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
+          <div class="q-text"><b>Q${i+1}.</b> ${esc(q.enonce)||'<i>(énoncé vide)</i>'}</div>
+          <div class="text-muted">${pts} pt${pts>1?'s':''}</div>
+        </div>
+        <div style="margin-top:8px">${opts}</div>
+        ${q.explication ? `<div class="q-exp">💡 ${esc(q.explication)}</div>` : ''}
+        <div class="q-actions">
+          <button class="small" data-action="edit-question" data-id="${q.id}">✏️ Modifier</button>
+          <button class="small" data-action="move-up" data-id="${q.id}" ${i===0?'disabled':''}>↑</button>
+          <button class="small" data-action="move-down" data-id="${q.id}" ${i===quiz.questions.length-1?'disabled':''}>↓</button>
+          <button class="small danger" data-action="delete-question" data-id="${q.id}">🗑️</button>
+        </div>
+      </div>`;
+    });
+  }
+  html += `<div style="margin-top:30px;padding-top:18px;border-top:1px solid var(--line);
+    display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between">
+    <button data-action="go-home">← Retour</button>
+    <button class="primary" data-action="play" data-id="${quiz.id}" ${quiz.questions.length===0?'disabled':''}>▶ Tester</button>
+  </div>`;
+  return html;
+}
+
+function renderPlay(){
+  const quiz = currentQuiz(); if (!quiz){ state.view='home'; return ''; }
+  const totalPts = quiz.questions.reduce((s,x)=> s+(Number(x.points)||1),0);
+  let html = `<header class="top">
+    <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
+      <h1>${esc(quiz.titre)}</h1>
+      <button data-action="go-home">← Quitter</button>
+    </div>
+    ${quiz.description ? `<p class="text-muted" style="margin:6px 0 0">${esc(quiz.description)}</p>` : ''}
+  </header>`;
+  html += `<div class="prog-info">
+    <div><b id="play-progress">0 / ${quiz.questions.length}</b> répondues</div>
+    <div>Total : <b>${totalPts} points</b></div>
+  </div>`;
+  quiz.questions.forEach((q, i) => {
+    const sel = state.answers[q.id];
+    html += `<div class="question">
+      <div class="qh"><div class="qn">Q${i+1}</div>
+        <div class="text-muted">${Number(q.points)||1} pt</div></div>
+      <p class="stem">${esc(q.enonce)}</p>
+      <div class="opts">
+        ${q.options.map((o,k)=>`
+          <label class="opt">
+            <input type="radio" name="q_${q.id}" value="${k}" data-action="answer" data-qid="${q.id}" ${sel===k?'checked':''}>
+            <span><b>${letter(k)})</b> ${esc(o)}</span>
+          </label>`).join('')}
+      </div>
+    </div>`;
+  });
+  html += `<div style="margin-top:24px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap">
+    <button data-action="print">🖨️ Imprimer</button>
+    <button class="primary" data-action="finish-quiz">Terminer et voir ma note</button>
+  </div>`;
+  return html;
+}
+
+function renderResults(){
+  const quiz = currentQuiz(); if (!quiz){ state.view='home'; return ''; }
+  const r = computeResults(quiz);
+  let html = `<header class="top">
+    <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">
+      <h1>Résultats — ${esc(quiz.titre)}</h1>
+      <button data-action="go-home">← Retour</button>
+    </div></header>`;
+  html += `<div class="result-box">
+    <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+      <div class="score-big">${String(r.note).replace('.',',')}<small> / 20</small></div>
+      <div>
+        <p style="margin:0"><b>${r.correct} / ${quiz.questions.length}</b> bonnes réponses (${r.pct} %).</p>
+        <p class="text-muted" style="margin:4px 0 0">Score : ${r.earned} / ${r.totalPts} points.</p>
+        ${IS_PUBLIC ? '<p class="score-mini" style="margin-top:8px">✓ Score enregistré sur cet appareil</p>' : ''}
+      </div>
+    </div>
+  </div>`;
+  html += `<h2>Correction détaillée</h2>`;
+  quiz.questions.forEach((q, i) => {
+    const chosen = state.answers[q.id];
+    const ok = chosen === q.bonneReponse;
+    html += `<div class="question ${ok?'correct':'incorrect'}">
+      <div class="qh"><div class="qn">Q${i+1}</div>
+        <div class="text-muted">${Number(q.points)||1} pt</div></div>
+      <p class="stem">${esc(q.enonce)}</p>
+      <div class="opts">
+        ${q.options.map((o,k)=>{
+          let cls = '';
+          if (k === q.bonneReponse) cls = 'right';
+          if (chosen === k && !ok) cls = 'wrong';
+          return `<label class="opt ${cls}">
+            <input type="radio" disabled ${chosen===k?'checked':''}>
+            <span><b>${letter(k)})</b> ${esc(o)}</span>
+          </label>`;
+        }).join('')}
+      </div>
+      ${q.explication ? `<div class="why show"><b>💡</b> ${esc(q.explication)}</div>` : ''}
+    </div>`;
+  });
+  html += `<div style="margin-top:24px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap">
+    <button data-action="go-home">← Retour</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button data-action="print">🖨️ Imprimer</button>
+      <button class="primary" data-action="play" data-id="${quiz.id}">↻ Refaire</button>
+    </div>
+  </div>`;
+  return html;
+}
+
+function renderModal(){
+  if (modalOpen.type === 'change-pwd') return renderChangePwd();
+  if (modalOpen.type === 'new-quiz')   return renderNewQuiz();
+  if (modalOpen.type !== 'question')   return '';
+  const q = modalOpen.data;
+  return `<div class="modal-bg" data-action="close-modal-bg">
+    <div class="modal">
+      <h2>${q.id ? 'Modifier la question' : 'Nouvelle question'}</h2>
+      <div class="form-row"><label>Énoncé *</label>
+        <textarea id="f-enonce" rows="3">${esc(q.enonce)}</textarea></div>
+      <div class="form-row"><label>Propositions (au moins 2, cochez la bonne)</label>
+        <div class="options-grid">
+          ${[0,1,2,3].map(k=>`
+            <div>
+              <input type="text" id="f-opt-${k}" placeholder="Proposition ${letter(k)})" value="${esc(q.options[k]||'')}">
+              <label class="correct-radio">
+                <input type="radio" name="f-correct" value="${k}" ${q.bonneReponse===k?'checked':''}> Bonne réponse
+              </label>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="form-row"><label>Explication (optionnelle)</label>
+        <textarea id="f-exp" rows="2">${esc(q.explication||'')}</textarea></div>
+      <div class="form-row" style="max-width:200px"><label>Points</label>
+        <input type="number" id="f-pts" min="0" step="0.5" value="${Number(q.points)||1}"></div>
+      <div id="f-error" class="warn-box red" style="display:none"></div>
+      <div class="modal-actions">
+        <button data-action="close-modal">Annuler</button>
+        <button class="primary" data-action="save-question">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderNewQuiz(){
+  return `<div class="modal-bg" data-action="close-modal-bg">
+    <div class="modal" style="max-width:520px">
+      <h2>➕ Nouveau QCM</h2>
+      <div class="form-row">
+        <label>Titre du questionnaire *</label>
+        <input type="text" id="nq-titre" placeholder="Ex : Mathématiques, Anglais, Physique..."
+               value="${esc(modalOpen.data.titre)}">
+      </div>
+      <div class="text-muted">Tu pourras ajouter les questions juste après.</div>
+      <div id="nq-error" class="warn-box red" style="display:none"></div>
+      <div class="modal-actions">
+        <button data-action="close-modal">Annuler</button>
+        <button class="primary" data-action="confirm-new-quiz">Créer le QCM</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderChangePwd(){
+  return `<div class="modal-bg" data-action="close-modal-bg">
+    <div class="modal" style="max-width:480px">
+      <h2>🔑 Changer le mot de passe</h2>
+      <div class="form-row"><label>Mot de passe actuel</label>
+        <input type="password" id="cp-old" autocomplete="current-password"></div>
+      <div class="form-row"><label>Nouveau mot de passe</label>
+        <input type="password" id="cp-new" autocomplete="new-password"></div>
+      <div class="form-row"><label>Confirmer le nouveau</label>
+        <input type="password" id="cp-new2" autocomplete="new-password"></div>
+      <div class="text-muted">Minimum ${SEC.MIN_PWD_LEN} caractères. Les QCM seront re-chiffrés.</div>
+      <div id="cp-error" class="warn-box red" style="display:none;margin-top:12px"></div>
+      <div class="modal-actions">
+        <button data-action="close-modal">Annuler</button>
+        <button class="primary" data-action="save-password">💾 Changer</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function bindAuthEvents(){
+  const btn = document.getElementById('auth-submit');
+  if (btn) btn.onclick = handleAuthSubmit;
+  document.querySelectorAll('#auth-pwd, #auth-pwd2').forEach(inp => {
+    inp.onkeydown = e => { if (e.key === 'Enter') handleAuthSubmit(); };
+  });
+  const lock = checkLockout();
+  if (lock.locked){
+    const el = document.getElementById('lockout-sec');
+    if (el){
+      const t = setInterval(() => {
+        const l = checkLockout();
+        if (!l.locked){ clearInterval(t); render(); return; }
+        el.textContent = l.secondsLeft;
+      }, 1000);
+    }
+  }
+}
+
+async function handleAuthSubmit(){
+  const err = document.getElementById('auth-err');
+  const showErr = m => { err.textContent = m; err.style.display='block'; };
+  const lock = checkLockout();
+  if (lock.locked){ showErr('Trop de tentatives. Réessayez dans ' + lock.secondsLeft + 's.'); return; }
+
+  const pwd = document.getElementById('auth-pwd').value;
+  if (!pwd){ showErr('Entrez un mot de passe.'); return; }
+
+  if (state.authScreen === 'setup'){
+    const pwd2 = document.getElementById('auth-pwd2').value;
+    if (pwd.length < SEC.MIN_PWD_LEN){ showErr('Minimum ' + SEC.MIN_PWD_LEN + ' caractères.'); return; }
+    if (pwd !== pwd2){ showErr('Les deux mots de passe ne correspondent pas.'); return; }
+    try {
+      await setupPassword(pwd);
+    } catch(e){
+      showErr('❌ Impossible de créer le mot de passe. Vérifie que tu ouvres bien le fichier via "Live Server" (http://...) et non par double-clic (file://). Erreur : ' + e.message);
+      return;
+    }
+    resetAttempts();
+    state.adminMode = true;
+    state.authScreen = null;
+    startAutoLock();
+    touchActivity();
+    render();
+    return;
+  }
+
+  let res;
+  try {
+    res = await tryUnlock(pwd);
+  } catch(e){
+    showErr('❌ Erreur de déchiffrement : ' + e.message);
+    return;
+  }
+  if (res.ok){
+    cryptoKey = res.key;
+    state.quizzes = res.data.quizzes || [];
+    state.adminMode = true;
+    state.authScreen = null;
+    resetAttempts();
+    startAutoLock();
+    touchActivity();
+    render();
+  } else {
+    const f = recordFailure();
+    if (f.locked) showErr('Trop de tentatives. Blocage 5 minutes.');
+    else showErr('Mot de passe incorrect. Tentatives restantes : ' + f.attemptsLeft + '.');
+    document.getElementById('auth-pwd').value = '';
+  }
+}
+
+function bindEvents(){
+  if (!IS_PUBLIC && !activityBound){
+    ['click','keydown','mousemove','touchstart'].forEach(ev =>
+      document.addEventListener(ev, touchActivity, { passive:true })
+    );
+    activityBound = true;
+  }
+  app.onclick = function(e){
+    const t = e.target.closest('[data-action]');
+    if (!t) return;
+    const a = t.dataset.action, id = t.dataset.id;
+
+    if (a === 'toggle-admin')         { state.adminMode ? lockAdmin() : (state.authScreen = isSetup() ? 'login' : 'setup', render()); }
+    else if (a === 'go-home')          goHome();
+    else if (a === 'new-quiz')         openNewQuizModal();
+    else if (a === 'confirm-new-quiz') confirmNewQuiz();
+    else if (a === 'edit')             openEdit(id);
+    else if (a === 'play')             openPlay(id);
+    else if (a === 'delete-quiz')      deleteQuiz(id);
+    else if (a === 'duplicate')        duplicateQuiz(id);
+    else if (a === 'publish')          publishQuiz(id);
+    else if (a === 'publish-all')      publishQuiz('all');
+    else if (a === 'new-question')     openQuestionModal(null);
+    else if (a === 'edit-question')    openQuestionModal(id);
+    else if (a === 'delete-question')  deleteQuestion(id);
+    else if (a === 'move-up')          moveQuestion(id, -1);
+    else if (a === 'move-down')        moveQuestion(id, +1);
+    else if (a === 'save-question')    saveQuestion();
+    else if (a === 'close-modal')      closeModal();
+    else if (a === 'close-modal-bg' && e.target === t) closeModal();
+    else if (a === 'finish-quiz')      finishQuiz();
+    else if (a === 'print')            window.print();
+    else if (a === 'export-all')       exportAll();
+    else if (a === 'import-all')       document.getElementById('import-input').click();
+    else if (a === 'change-password')  { modalOpen = {type:'change-pwd'}; render(); }
+    else if (a === 'save-password')    savePassword();
+    else if (a === 'clear-scores')     { if (confirm('Effacer tous vos scores enregistrés ?')){ clearScores(); render(); } }
+  };
+
+  app.querySelectorAll('[data-field]').forEach(inp => {
+    inp.oninput = function(){
+      const quiz = currentQuiz(); if (!quiz) return;
+      quiz[inp.dataset.field] = inp.value;
+      saveSecure().catch(e => alert('Erreur sauvegarde : ' + e.message));
+    };
+  });
+
+  app.querySelectorAll('input[data-action="answer"]').forEach(inp => {
+    inp.onchange = function(){
+      state.answers[inp.dataset.qid] = Number(inp.value);
+      updatePlayProgress();
+    };
+  });
+
+  if (!document.getElementById('import-input')){
+    const fi = document.createElement('input');
+    fi.type='file'; fi.accept='.json,application/json';
+    fi.id='import-input'; fi.style.display='none';
+    fi.onchange = importFile;
+    document.body.appendChild(fi);
+  }
+}
+
+function goHome(){
+  state.view='home'; state.currentQuizId=null;
+  state.answers={}; modalOpen=null; render();
+}
+
+function openNewQuizModal(){
+  modalOpen = {type:'new-quiz', data:{titre:'Nouveau QCM'}};
+  render();
+  const input = document.getElementById('nq-titre');
+  if (input){ input.focus(); input.select(); }
+}
+
+function confirmNewQuiz(){
+  const titre = document.getElementById('nq-titre').value.trim();
+  const err = document.getElementById('nq-error');
+  if (!titre){
+    err.textContent = 'Donne un titre au questionnaire.';
+    err.style.display = 'block';
+    return;
+  }
+  const q = { id: uid(), titre, description: '', questions: [] };
+  state.quizzes.push(q);
+  saveSecure().then(() => {
+    state.currentQuizId = q.id;
+    state.view = 'edit';
+    modalOpen = null;
+    render();
+  }).catch(e => {
+    err.textContent = 'Erreur : ' + e.message;
+    err.style.display = 'block';
+  });
+}
+
+function openEdit(id){ state.currentQuizId=id; state.view='edit'; render(); }
+function openPlay(id){ state.currentQuizId=id; state.answers={}; state.view='play'; render(); }
+
+function deleteQuiz(id){
+  const q = getQuiz(id); if (!q) return;
+  if (!confirm('Supprimer "' + q.titre + '" et ses ' + q.questions.length + ' question(s) ?')) return;
+  state.quizzes = state.quizzes.filter(x => x.id !== id);
+  saveSecure().catch(e => alert(e.message));
+  render();
+}
+function duplicateQuiz(id){
+  const q = getQuiz(id); if (!q) return;
+  const copy = JSON.parse(JSON.stringify(q));
+  copy.id = uid(); copy.titre = q.titre + ' (copie)';
+  copy.questions.forEach(qu => qu.id = uid());
+  state.quizzes.push(copy);
+  saveSecure().catch(e => alert(e.message));
+  render();
+}
+
+function openQuestionModal(qid){
+  const quiz = currentQuiz(); if (!quiz) return;
+  if (qid){
+    const q = quiz.questions.find(x => x.id === qid); if (!q) return;
+    modalOpen = {type:'question', data: JSON.parse(JSON.stringify(q))};
+  } else {
+    modalOpen = {type:'question', data: { id:null, enonce:'', options:['','','',''], bonneReponse:0, explication:'', points:1 }};
+  }
+  render();
+}
+function closeModal(){ modalOpen = null; render(); }
+
+function saveQuestion(){
+  const quiz = currentQuiz(); if (!quiz || !modalOpen) return;
+  const enonce = document.getElementById('f-enonce').value.trim();
+  const opts = [0,1,2,3].map(k => document.getElementById('f-opt-'+k).value.trim());
+  const correctRadio = document.querySelector('input[name="f-correct"]:checked');
+  const exp = document.getElementById('f-exp').value.trim();
+  const pts = Number(document.getElementById('f-pts').value) || 1;
+  const err = document.getElementById('f-error');
+  const showErr = m => { err.textContent = m; err.style.display='block'; };
+
+  if (!enonce) return showErr("L'énoncé est obligatoire.");
+  if (opts.filter(o=>o!=='').length < 2) return showErr("Il faut au moins 2 propositions.");
+  if (!correctRadio) return showErr('Indiquez la bonne réponse.');
+  const correct = Number(correctRadio.value);
+  if (!opts[correct]) return showErr("La bonne réponse désignée est vide.");
+
+  const keptIdx=[], newOpts=[];
+  opts.forEach((o,k)=>{ if(o!==''){keptIdx.push(k); newOpts.push(o);} });
+  const newCorrect = keptIdx.indexOf(correct);
+
+  const data = {
+    id: modalOpen.data.id || uid(),
+    enonce, options: newOpts, bonneReponse: newCorrect,
+    explication: exp, points: pts
+  };
+  if (modalOpen.data.id){
+    const idx = quiz.questions.findIndex(q => q.id === modalOpen.data.id);
+    if (idx >= 0) quiz.questions[idx] = data;
+  } else {
+    quiz.questions.push(data);
+  }
+  saveSecure().catch(e => alert(e.message));
+  closeModal();
+}
+
+function deleteQuestion(qid){
+  const quiz = currentQuiz(); if (!quiz) return;
+  if (!confirm('Supprimer cette question ?')) return;
+  quiz.questions = quiz.questions.filter(q => q.id !== qid);
+  saveSecure().catch(e => alert(e.message));
+  render();
+}
+function moveQuestion(qid, dir){
+  const quiz = currentQuiz(); if (!quiz) return;
+  const idx = quiz.questions.findIndex(q => q.id === qid);
+  const j = idx + dir;
+  if (idx<0 || j<0 || j>=quiz.questions.length) return;
+  [quiz.questions[idx], quiz.questions[j]] = [quiz.questions[j], quiz.questions[idx]];
+  saveSecure().catch(e => alert(e.message));
+  render();
+}
+
+async function savePassword(){
+  const err = document.getElementById('cp-error');
+  const showErr = m => { err.textContent = m; err.style.display='block'; };
+  const oldPwd = document.getElementById('cp-old').value;
+  const newPwd = document.getElementById('cp-new').value;
+  const newPwd2 = document.getElementById('cp-new2').value;
+
+  if (newPwd.length < SEC.MIN_PWD_LEN){ showErr('Minimum ' + SEC.MIN_PWD_LEN + ' caractères.'); return; }
+  if (newPwd !== newPwd2){ showErr('Les deux mots de passe ne correspondent pas.'); return; }
+
+  const verif = await tryUnlock(oldPwd);
+  if (!verif.ok){ showErr('Mot de passe actuel incorrect.'); return; }
+
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  localStorage.setItem(SEC.SALT_KEY, b64(salt));
+  const newKey = await deriveKey(newPwd, salt);
+  const payload = await encryptWithKey(newKey, { quizzes: state.quizzes });
+  localStorage.setItem(SEC.DATA_KEY, JSON.stringify(payload));
+  cryptoKey = newKey;
+  resetAttempts();
+  touchActivity();
+  modalOpen = null;
+  render();
+  alert('Mot de passe changé. Vos QCM ont été re-chiffrés.');
+}
+
+function updatePlayProgress(){
+  const quiz = currentQuiz(); if (!quiz) return;
+  const n = quiz.questions.filter(q => state.answers[q.id] !== undefined).length;
+  const el = document.getElementById('play-progress');
+  if (el) el.textContent = n + ' / ' + quiz.questions.length;
+}
+function finishQuiz(){
+  const quiz = currentQuiz(); if (!quiz) return;
+  const miss = quiz.questions.filter(q => state.answers[q.id] === undefined).length;
+  if (miss > 0 && !confirm('Il reste ' + miss + ' question(s) sans réponse. Terminer quand même ?')) return;
+  if (IS_PUBLIC){
+    const r = computeResults(quiz);
+    saveScore(quiz.id, r.correct, quiz.questions.length, r.earned, r.totalPts);
+  }
+  state.view = 'results'; render(); window.scrollTo(0,0);
+}
+
+function exportAll(){
+  const data = {quizzes: state.quizzes, exportedAt: new Date().toISOString(), warning: 'Export en CLAIR — protégez ce fichier'};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mes-qcm-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  setTimeout(()=> URL.revokeObjectURL(url), 1000);
+}
+function importFile(e){
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    try {
+      const data = JSON.parse(reader.result);
+      let incoming = Array.isArray(data) ? data : (data.quizzes || []);
+      if (!incoming.length) throw new Error('Aucun QCM trouvé.');
+      incoming.forEach(q => {
+        q.id = uid();
+        (q.questions||[]).forEach(qu => qu.id = uid());
+      });
+      if (state.quizzes.length > 0){
+        if (confirm('Ajouter les ' + incoming.length + ' QCM ? (Annuler = remplacer)'))
+          state.quizzes = state.quizzes.concat(incoming);
+        else
+          state.quizzes = incoming;
+      } else state.quizzes = incoming;
+      saveSecure().catch(e => alert(e.message));
+      render();
+      alert('Import réussi : ' + incoming.length + ' QCM.');
+    } catch(err){ alert("Erreur d'import : " + err.message); }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function publishQuiz(id){
+  let quizzes, baseName;
+
+  if (id === 'all'){
+    if (state.quizzes.length === 0){ alert('Créez au moins un QCM avant de publier.'); return; }
+    const withQ = state.quizzes.filter(q => q.questions.length > 0);
+    const withoutQ = state.quizzes.filter(q => q.questions.length === 0);
+    if (withQ.length === 0){ alert('Aucun QCM avec des questions à publier.'); return; }
+    if (withoutQ.length > 0){
+      if (!confirm(withoutQ.length + ' QCM sans question seront ignorés. Continuer ?')) return;
+    }
+    quizzes = withQ;
+    baseName = 'Tous_mes_QCM_' + new Date().toISOString().slice(0,10);
+  } else {
+    const quiz = getQuiz(id); if (!quiz) return;
+    if (quiz.questions.length === 0){ alert('Ajoutez au moins une question avant de publier.'); return; }
+    quizzes = [quiz];
+    baseName = (quiz.titre || 'qcm').replace(/[^a-z0-9]/gi, '_');
+  }
+
+  const idsHash = quizzes.map(q => q.id).sort().join('');
+  const seedKey = 'qcm_pub_' + quizzes.length + '_' + idsHash.slice(0, 12);
+
+  const clone = document.documentElement.cloneNode(true);
+  const appDiv = clone.querySelector('#app');
+  if (appDiv) appDiv.innerHTML = '';
+  clone.querySelectorAll('.modal-bg').forEach(el => el.remove());
+
+  const dataJson = JSON.stringify({quizzes}).replace(/<\/script/gi, '<\\/script');
+
+  let html = '<!DOCTYPE html>\n' + clone.outerHTML;
+
+  const seedCode = `
+    window.QCM_PUBLIC_MODE = true;
+    window.QCM_STORAGE_KEY = ${JSON.stringify(seedKey)};
+    try { localStorage.setItem(window.QCM_STORAGE_KEY, ${JSON.stringify(dataJson)}); } catch(e) {}
+  `;
+  html = html.replace('<script>', '<script>\n' + seedCode + '\n');
+
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = baseName + '.html';
+  a.click();
+  setTimeout(()=> URL.revokeObjectURL(url), 1000);
+
+  alert('✅ Fichier publié : ' + baseName + '.html\n\n' + quizzes.length + ' QCM inclus.\n\nFichier dans ton dossier Téléchargements.');
+}
+
+(async function boot(){
+  if (IS_PUBLIC){
+    try {
+      const raw = localStorage.getItem(window.QCM_STORAGE_KEY || '');
+      if (raw){
+        const data = JSON.parse(raw);
+        state.quizzes = (data.quizzes || []).filter(q => q.questions && q.questions.length > 0);
+      }
+    } catch(e){ console.warn('boot public', e); }
+    render();
+    return;
+  }
+  state.authScreen = isSetup() ? 'login' : 'setup';
+  render();
+})();
+
+})();
+</script>
+</body>
+</html>
