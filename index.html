@@ -6,36 +6,37 @@
 <title>QCM - Épreuve et Révision</title>
 <style>
   :root{
-    /* --- PALETTE PRO --- */
     --navy:#0F2447; --navy-2:#162D54; --teal:#0E7C7B; --teal-dark:#0A5E5D;
     --gold:#E9A426; --light:#EEF3FA; --line:#D9E1EC;
     --ok:#0F7B4F; --okbg:#E9F6EF; --ko:#B42318; --kobg:#FDECEA; --grey:#5A6472;
     --bg:#F4F6F9; --white:#FFFFFF; --shadow:0 4px 20px rgba(15,36,71,.08); --shadow-lg:0 12px 32px rgba(15,36,71,.12);
-    --radius:14px; --radius-sm:10px;
-    --dark-bg:#0B1220; --dark-panel:#141E33; --dark-text:#F1F5F9; --dark-border:#25324D;
+    --radius:14px;
+    /* COULEURS MODE ELEVE - BLEU NUIT */
+    --dark-bg:#0B1220; --dark-panel:#141E33; --dark-card:#0F2447;
+    --dark-text:#F1F5F9; --dark-border:#25324D;
     --dark-blue:#3B82F6; --dark-green:#22C55E; --dark-red:#EF4444;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:#1B2430;font-size:16px;line-height:1.6;font-family:"Inter","Segoe UI",Roboto,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
   a{color:var(--teal);text-decoration:none}
-  
-  /* --- MODE ELEVE PRO --- */
-  body.public-mode{background:var(--dark-bg);color:var(--dark-text)}
-  .public-mode .sticky{background:#0F2447;border-bottom:1px solid #1E3A5F;box-shadow:0 4px 20px rgba(0,0,0,.35)}
-  .public-mode .brand{color:#fff;letter-spacing:.3px}
-  .public-mode .acts button{background:transparent;color:#fff;border-color:#334155}
-  .public-mode .acts button:hover{background:rgba(255,255,255,.08);border-color:#3B82F6}
+
+  /* ===== MODE ELEVE - FOND BLEU NUIT PARTOUT ===== */
+  body.public-mode{background:var(--dark-bg) !important;color:var(--dark-text) !important}
+  body.public-mode .wrap{background:var(--dark-bg) !important}
+  body.public-mode .sticky{background:#0F2447 !important;border-bottom:1px solid #1E3A5F;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+  body.public-mode .brand{color:#fff}
+  body.public-mode .acts button{background:transparent;color:#fff;border-color:#334155}
+  body.public-mode .acts button:hover{background:rgba(255,255,255,.08);border-color:#3B82F6}
 
   .exam-header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#0F2447;color:white;font-weight:600;position:sticky;top:0;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.25)}
   .exam-timer{background:#000;padding:6px 16px;border-radius:999px;font-family:ui-monospace,monospace;font-size:17px;border:1px solid #3B82F6;letter-spacing:1px}
 
-  /* BANNIERE PRO - plus sobre, plus vendeuse */
+  /* BANNIERE PRO */
   .ad-banner{background:linear-gradient(135deg,#0F2447 0%,#0E7C7B 100%);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:26px 22px;text-align:center;margin-bottom:28px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
-  .ad-banner:before{content:"";position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:rgba(255,255,255,.08);border-radius:50%}
   .ad-banner h3{margin:0 0 8px;color:#fff;font-size:20px;text-transform:uppercase;letter-spacing:.8px}
   .ad-banner p{margin:0;font-size:15.5px;color:#D6E4F0;line-height:1.6}
   .ad-banner .prices{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-  .ad-banner .price-card{background:rgba(255,255,255,.12);backdrop-filter:blur(6px);padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.2)}
+  .ad-banner .price-card{background:rgba(255,255,255,.12);padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.2)}
   .ad-banner .price-card h4{margin:0;color:#fff;font-size:13px;font-weight:600}
   .ad-banner .price-card span{color:#FFD66B;font-weight:800;font-size:17px}
   .ad-banner a{color:#0F2447;font-weight:800;text-decoration:none;font-size:15px;display:inline-block;margin-top:18px;background:#fff;padding:11px 22px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.2);transition:.2s}
@@ -58,29 +59,54 @@
   .btn-test{background:#2563EB;color:white}
   .btn-revision{background:#059669;color:white}
 
-  /* --- QUESTIONS PRO --- */
-  .public-mode .card{background:var(--dark-panel)!important;border:1px solid var(--dark-border);border-radius:16px;padding:22px;margin-bottom:20px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-  .public-mode .question{background:transparent;border:none;border-bottom:1px solid var(--dark-border);border-radius:0;padding:20px 0;margin:0;display:block}
-  .public-mode .question:last-child{border-bottom:none}
-  .public-mode .qh{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
-  .public-mode .qn{background:#1E3A8A;color:#93C5FD;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-weight:800;font-size:15px;flex-shrink:0}
-  .public-mode .stem{font-size:16.5px;color:#F1F5F9;margin:0;line-height:1.6;font-weight:500}
-  .public-mode .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  @media (max-width:660px){.public-mode .opts{grid-template-columns:1fr}}
-  .public-mode label.opt{background:#0B1220;border:1px solid var(--dark-border);border-radius:11px;padding:13px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.15s;color:#CBD5E1;margin:0;font-size:15px}
-  .public-mode label.opt:hover{background:#1E293B;border-color:#475569;transform:translateY(-1px)}
-  .public-mode label.opt input[type="checkbox"]{appearance:none;width:20px;height:20px;border:2px solid #94A3B8;border-radius:6px;margin:0;display:grid;place-content:center;flex-shrink:0;background:#fff}
-  .public-mode label.opt input[type="checkbox"]::before{content:"✓";color:#fff;font-size:13px;font-weight:800;transform:scale(0);transition:120ms transform ease-in-out}
-  .public-mode label.opt input[type="checkbox"]:checked{border-color:#2563EB;background-color:#2563EB}
-  .public-mode label.opt input[type="checkbox"]:checked::before{transform:scale(1)}
-  .public-mode label.opt:has(input:checked){border-color:#2563EB;background:rgba(37,99,235,.14);color:#fff;box-shadow:0 0 0 1px #2563EB}
-  .public-mode label.opt.right{border:1px solid var(--dark-green);background:rgba(34,197,94,.14);color:#86EFAC}
-  .public-mode label.opt.right input[type="checkbox"]{border-color:var(--dark-green);background-color:var(--dark-green)}
-  .public-mode label.opt.wrong{border:1px solid var(--dark-red);background:rgba(239,68,68,.14);color:#FCA5A5}
-  .public-mode label.opt.wrong input[type="checkbox"]{border-color:var(--dark-red);background-color:var(--dark-red)}
-  .public-mode .why{background:#0B1220;border-left:4px solid #2563EB;color:#CBD5E1;padding:13px 14px;border-radius:0 10px 10px 0;margin-top:14px;font-size:14px;display:block;line-height:1.6}
+  /* ===== LA PARTIE QUE TU N'ARRIVAIS PAS A MODIFIER - CORRIGEE ===== */
+  /* Avant c'était blanc ici, maintenant c'est bleu nuit partout */
+  body.public-mode .card,
+  body.public-mode .start-screen .card{
+    background:#141E33 !important;
+    border:1px solid #25324D !important;
+    border-radius:16px !important;
+    padding:22px !important;
+    margin-bottom:20px !important;
+    color:#FFFFFF !important;
+    box-shadow:0 8px 24px rgba(0,0,0,.25) !important;
+  }
+  body.public-mode .card h2,
+  body.public-mode .card h3{
+    color:#FFFFFF !important;
+    border-color:#25324D !important;
+  }
+  body.public-mode .question{
+    background:#141E33 !important;
+    border:none !important;
+    border-bottom:1px solid #25324D !important;
+    border-radius:0 !important;
+    padding:20px 0 !important;
+    margin:0 !important;
+    display:block;
+    box-shadow:none !important;
+  }
+  body.public-mode .question:last-child{border-bottom:none !important}
+  body.public-mode .qh{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+  body.public-mode .qn{background:#1E3A8A;color:#93C5FD;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-weight:800;font-size:15px;flex-shrink:0}
+  body.public-mode .stem{font-size:16.5px;color:#FFFFFF !important;margin:0;line-height:1.6;font-weight:500}
+  body.public-mode .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:660px){body.public-mode .opts{grid-template-columns:1fr}}
+  body.public-mode label.opt{background:#0B1220 !important;border:1px solid #25324D !important;border-radius:11px;padding:13px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.15s;color:#CBD5E1 !important;margin:0;font-size:15px;box-shadow:none !important}
+  body.public-mode label.opt:hover{background:#1E293B !important;border-color:#475569 !important;transform:translateY(-1px)}
+  body.public-mode label.opt input[type="checkbox"]{appearance:none;width:20px;height:20px;border:2px solid #94A3B8;border-radius:6px;margin:0;display:grid;place-content:center;flex-shrink:0;background:#fff}
+  body.public-mode label.opt input[type="checkbox"]::before{content:"✓";color:#fff;font-size:13px;font-weight:800;transform:scale(0);transition:120ms transform ease-in-out}
+  body.public-mode label.opt input[type="checkbox"]:checked{border-color:#2563EB;background-color:#2563EB}
+  body.public-mode label.opt input[type="checkbox"]:checked::before{transform:scale(1)}
+  body.public-mode label.opt:has(input:checked){border-color:#2563EB !important;background:rgba(37,99,235,.14) !important;color:#fff !important;box-shadow:0 0 0 1px #2563EB !important}
+  body.public-mode label.opt.right{border:1px solid #22C55E !important;background:rgba(34,197,94,.14) !important;color:#86EFAC !important}
+  body.public-mode label.opt.right input[type="checkbox"]{border-color:#22C55E;background-color:#22C55E}
+  body.public-mode label.opt.wrong{border:1px solid #EF4444 !important;background:rgba(239,68,68,.14) !important;color:#FCA5A5 !important}
+  body.public-mode label.opt.wrong input[type="checkbox"]{border-color:#EF4444;background-color:#EF4444}
+  body.public-mode .why{background:#0B1220 !important;border-left:4px solid #2563EB;color:#CBD5E1 !important;padding:13px 14px;border-radius:0 10px 10px 0;margin-top:14px;font-size:14px;display:block;line-height:1.6}
+  body.public-mode footer.app-foot{color:#64748B !important;border-color:#25324D !important;background:transparent !important}
 
-  /* --- ADMIN PRO --- */
+  /* ===== ADMIN - RESTE EN CLAIR PRO ===== */
   .wrap{max-width:980px;margin:0 auto;padding:0 18px 40px}
   .sticky{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(15,36,71,.06)}
   .sticky-in{max-width:980px;margin:0 auto;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
