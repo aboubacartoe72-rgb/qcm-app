@@ -15,11 +15,12 @@
     --dark-border: #334155;
     --dark-blue: #3b82f6;
     --dark-green: #22c55e;
+    --dark-red: #ef4444;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:#1B2430;font-size:16px;line-height:1.55;font-family:"Segoe UI",Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif}
   
-  /* --- MODE ELEVE --- */
+  /* --- MODE ELEVE (FOND SOMBRE) --- */
   body.public-mode { background-color: var(--dark-bg); color: var(--dark-text); }
   .public-mode .sticky { background: #1e3a8a; border-bottom: none; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.5); }
   .public-mode .brand { color: #fff; }
@@ -56,14 +57,18 @@
   .btn-test { background: #3b82f6; color: white; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); }
   .btn-revision { background: #22c55e; color: white; box-shadow: 0 4px 14px rgba(34, 197, 94, 0.4); }
 
+  /* --- CORRECTION DESIGN ELEVE (QUESTIONS) --- */
   .public-mode .card { background: var(--dark-panel); border: 1px solid var(--dark-border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-  .public-mode .question { background: transparent; border: none; border-bottom: 1px solid var(--dark-border); border-radius: 0; padding: 20px 0; margin: 0; }
+  .public-mode .question { background: transparent; border: none; border-bottom: 1px solid var(--dark-border); border-radius: 0; padding: 20px 0; margin: 0; display: block; }
   .public-mode .question:last-child { border-bottom: none; }
   .public-mode .qh { display: flex; gap: 15px; align-items: flex-start; margin-bottom: 15px; }
   .public-mode .qn { background: #1e3a8a; color: #60a5fa; min-width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-weight: bold; font-size: 15px; flex-shrink: 0; margin-top: -2px; }
   .public-mode .stem { font-size: 17px; color: #f8fafc; margin: 0; }
   
-  .public-mode .opts { display: flex; flex-direction: column; gap: 10px; }
+  /* Grille des choix */
+  .public-mode .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 660px){ .public-mode .opts { grid-template-columns: 1fr; } }
+  
   .public-mode label.opt { background: #0f172a; border: 1px solid var(--dark-border); border-radius: 8px; padding: 12px 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.2s; color: #cbd5e1; margin: 0; }
   .public-mode label.opt:hover { background: #1e293b; border-color: #475569; }
   .public-mode label.opt input[type="checkbox"] { appearance: none; width: 18px; height: 18px; border: 2px solid #94a3b8; border-radius: 4px; margin: 0; display: grid; place-content: center; flex-shrink: 0; }
@@ -72,11 +77,16 @@
   .public-mode label.opt input[type="checkbox"]:checked::before { transform: scale(1); }
   .public-mode label.opt:has(input:checked) { border-color: #3b82f6; background: rgba(59, 130, 246, 0.1); color: #fff; }
 
-  .public-mode label.opt.right { border-color: var(--dark-green); background: rgba(34, 197, 94, 0.1); color: #fff; }
+  /* RÉVISION (Couleurs de correction) */
+  .public-mode label.opt.right { border: 1px solid var(--dark-green); background: rgba(34, 197, 94, 0.15); color: #4ade80; }
   .public-mode label.opt.right input[type="checkbox"] { border-color: var(--dark-green); background-color: var(--dark-green); }
-  .public-mode label.opt.wrong { border-color: var(--ko); background: rgba(180, 35, 24, 0.1); }
-  .public-mode label.opt.wrong input[type="checkbox"] { border-color: var(--ko); background-color: var(--ko); }
-  .public-mode .why { background: #0f172a; border-left-color: #3b82f6; color: #cbd5e1; margin-left: 47px; }
+  .public-mode label.opt.right input[type="checkbox"]::before { color: #0f172a; }
+
+  .public-mode label.opt.wrong { border: 1px solid var(--dark-red); background: rgba(239, 68, 68, 0.15); color: #f87171; text-decoration: line-through; }
+  .public-mode label.opt.wrong input[type="checkbox"] { border-color: var(--dark-red); background-color: var(--dark-red); }
+  .public-mode label.opt.wrong input[type="checkbox"]::before { color: #fff; }
+
+  .public-mode .why { background: #0f172a; border-left: 4px solid #3b82f6; color: #cbd5e1; padding: 12px; border-radius: 0 6px 6px 0; margin-top: 15px; font-size: 14px; display: block;}
 
   /* --- STYLE ADMIN --- */
   .wrap{max-width:960px;margin:0 auto;padding:0 18px 40px}
@@ -351,7 +361,7 @@ function render(){
   html += '</div>';
   
   if (!IS_PUBLIC) {
-    html += '<footer class="app-foot">🔒 Créateur de QCM v3.4 · Données chiffrées AES-256-GCM</footer>';
+    html += '<footer class="app-foot">🔒 Créateur de QCM v3.5 · Données chiffrées AES-256-GCM</footer>';
   } else {
     html += '<footer class="app-foot" style="color:#64748b; border-color:#334155;">© 2026 - Plateforme de préparation.</footer>';
   }
@@ -828,23 +838,17 @@ async function publishQuiz(id){
     quizzes = [quiz];
   }
   
-  // Préparation des données
   const dataJson = JSON.stringify({quizzes});
 
-  // Envoi vers JSONBin
   try {
     const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Master-Key': JSONBIN_API_KEY
-      },
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
       body: dataJson
     });
 
     if (!response.ok) throw new Error("Erreur réseau");
 
-    // Générer le lien final
     const baseUrl = window.location.href.split('#')[0];
     const permanentUrl = baseUrl + '#id=' + JSONBIN_BIN_ID;
 
