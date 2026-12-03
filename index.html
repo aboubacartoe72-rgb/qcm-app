@@ -72,7 +72,6 @@
   .public-mode label.opt input[type="checkbox"]:checked::before { transform: scale(1); }
   .public-mode label.opt:has(input:checked) { border-color: #3b82f6; background: rgba(59, 130, 246, 0.1); color: #fff; }
 
-  /* Correction en mode révision */
   .public-mode label.opt.right { border-color: var(--dark-green); background: rgba(34, 197, 94, 0.1); color: #fff; }
   .public-mode label.opt.right input[type="checkbox"] { border-color: var(--dark-green); background-color: var(--dark-green); }
   .public-mode label.opt.wrong { border-color: var(--ko); background: rgba(180, 35, 24, 0.1); }
@@ -168,7 +167,11 @@
 (function(){
 'use strict';
 
-const IS_PUBLIC = !!window.QCM_PUBLIC_MODE || window.location.hash.includes('qcmdata=');
+// Configuration JSONBin
+const JSONBIN_API_KEY = "$2a$10$EBasiZnRbwkE5XJGElQsge6hXa9bRvV7wx8lx5LkMnDHnPaMxdP2i"; 
+const JSONBIN_BIN_ID = "6b11f45a9ae09061bb960ed2"; 
+
+const IS_PUBLIC = !!window.QCM_PUBLIC_MODE || window.location.hash.includes('id=');
 if (IS_PUBLIC) document.body.classList.add('public-mode');
 
 const SEC = {
@@ -190,7 +193,7 @@ const state = {
   quizzes: [],
   view: 'home',
   currentQuizId: null,
-  answers: {}, // { qid: [0, 2] }
+  answers: {}, 
   adminMode: false,
   authScreen: null,
   mode: 'test'
@@ -206,8 +209,6 @@ const MATH_SYMBOLS = [
 
 function b64(arr){ return btoa(String.fromCharCode.apply(null, arr)); }
 function unb64(str){ return Uint8Array.from(atob(str), c => c.charCodeAt(0)); }
-function encodeData(str){ return btoa(unescape(encodeURIComponent(str))); }
-function decodeData(str){ return decodeURIComponent(escape(atob(str))); }
 
 async function deriveKey(password, salt){
   const enc = new TextEncoder();
@@ -350,7 +351,7 @@ function render(){
   html += '</div>';
   
   if (!IS_PUBLIC) {
-    html += '<footer class="app-foot">🔒 Créateur de QCM v3.2 · Données chiffrées AES-256-GCM</footer>';
+    html += '<footer class="app-foot">🔒 Créateur de QCM v3.4 · Données chiffrées AES-256-GCM</footer>';
   } else {
     html += '<footer class="app-foot" style="color:#64748b; border-color:#334155;">© 2026 - Plateforme de préparation.</footer>';
   }
@@ -389,7 +390,7 @@ function renderPublicHome() {
       <h3>🎓 Formation Professionnelle & Concours</h3>
       <p>Préparez-vous aux <b>Concours Directs</b> et <b>Professionnels</b> avec nos formations intensives.</p>
       
-      <!-- <div class="prices">
+      <div class="prices">
         <div class="price-card">
           <h4>Option Génie Logiciel</h4>
           <span>10 000 FCFA</span>
@@ -398,7 +399,7 @@ function renderPublicHome() {
           <h4>Option Réseau & Télécom</h4>
           <span>10 000 FCFA</span>
         </div>
-      </div> -->
+      </div>
 
       <a href="https://wa.me/22665753681" target="_blank">📞 Inscrivez-vous via WhatsApp : 65 75 36 81</a>
     </div>
@@ -816,7 +817,7 @@ function finishQuiz(force){
   state.view = 'results'; render(); window.scrollTo(0,0);
 }
 
-function publishQuiz(id){
+async function publishQuiz(id){
   let quizzes;
   if (id === 'all'){
     const withQ = state.quizzes.filter(q => q.questions.length > 0);
@@ -827,44 +828,64 @@ function publishQuiz(id){
     quizzes = [quiz];
   }
   
+  // Préparation des données
   const dataJson = JSON.stringify({quizzes});
-  const encoded = encodeData(dataJson);
-  
-  // Créer un lien permanent en mettant les données dans le # de l'URL
-  const baseUrl = window.location.href.split('#')[0];
-  const permanentUrl = baseUrl + '#qcmdata=' + encoded;
 
-  // Si le lien est très long, on prévient l'utilisateur, mais ça marche quand même sur la plupart des navigateurs
-  if (permanentUrl.length > 8000) {
-    if (!confirm("⚠️ Attention : Ce QCM contient beaucoup de questions, le lien généré sera très long. Certains navigateurs ou réseaux sociaux (comme WhatsApp) pourraient le couper.\n\nDans ce cas, préférez l'export PDF.\n\nVoulez-vous quand même copier le lien ?")) return;
+  // Envoi vers JSONBin
+  try {
+    const response = await fetch(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': JSONBIN_API_KEY
+      },
+      body: dataJson
+    });
+
+    if (!response.ok) throw new Error("Erreur réseau");
+
+    // Générer le lien final
+    const baseUrl = window.location.href.split('#')[0];
+    const permanentUrl = baseUrl + '#id=' + JSONBIN_BIN_ID;
+
+    navigator.clipboard.writeText(permanentUrl).then(() => {
+      alert('✅ Lien permanent généré et copié !\n\n👉 Vous pouvez le coller sur WhatsApp. Il est court et fonctionnera pour toujours.');
+    }).catch(err => {
+      prompt("Voici votre lien permanent :", permanentUrl);
+    });
+
+  } catch (error) {
+    alert("❌ Erreur lors de la publication sur le serveur : " + error.message);
   }
-
-  navigator.clipboard.writeText(permanentUrl).then(() => {
-    alert('✅ Lien permanent généré et copié dans votre presse-papiers !\n\n👉 Vous pouvez maintenant le coller dans WhatsApp ou un e-mail. Il fonctionnera pour toujours et pour tout le monde.');
-  }).catch(err => {
-    prompt("Voici votre lien permanent (copiez-le manuellement) :", permanentUrl);
-  });
 }
 
 (async function boot(){
   if (IS_PUBLIC){
     try {
       const hash = window.location.hash;
-      if (hash.includes('qcmdata=')) {
-        const encoded = hash.split('qcmdata=')[1];
-        const data = JSON.parse(decodeData(encoded));
-        state.quizzes = (data.quizzes || []).filter(q => q.questions && q.questions.length > 0);
+      let data = null;
+
+      if (hash.includes('id=')) {
+        const binId = hash.split('id=')[1];
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`, {
+          headers: { 'X-Master-Key': JSONBIN_API_KEY }
+        });
+        const json = await res.json();
+        data = json.record;
       } else {
         const embeddedTag = document.getElementById('qcm-data-json');
         if (embeddedTag && embeddedTag.textContent) {
-          const data = JSON.parse(embeddedTag.textContent);
-          state.quizzes = (data.quizzes || []).filter(q => q.questions && q.questions.length > 0);
+          data = JSON.parse(embeddedTag.textContent);
         }
       }
-      if (state.quizzes.length > 0) {
-        state.currentQuizId = state.quizzes[0].id;
+
+      if (data) {
+        state.quizzes = (data.quizzes || []).filter(q => q.questions && q.questions.length > 0);
+        if (state.quizzes.length > 0) {
+          state.currentQuizId = state.quizzes[0].id;
+        }
       }
-    } catch(e){ console.warn('Erreur', e); }
+    } catch(e){ console.warn('Erreur de chargement', e); }
     render();
     return;
   }
